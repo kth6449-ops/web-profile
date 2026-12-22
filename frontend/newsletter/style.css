@@ -138,3 +138,7 @@ button, select { cursor: pointer; }
 
 .latest-grid { grid-template-columns: 1fr; }
 .latest-summary { margin: .2rem 0 .7rem; grid-column: 1 / -1; }
+
+.report-body .bar { background: #28656c; color: white; min-height: .8rem; padding: .2rem; margin: .35rem 0; box-sizing: border-box; }
+.report-body .note { padding: 1rem; background: #f0eee3; }
+.report-body summary { cursor: pointer; font-weight: 700; }
