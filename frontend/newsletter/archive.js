@@ -39,6 +39,7 @@ function entryLink(entry, css, from = "") {
   const anchor = element("a", "", css);
   const url = new URL(`./letters/${entry.id}.html`, location.href);
   if (from) url.searchParams.set("from", from);
+  anchor.dataset.edition = entry.id;
   anchor.href = url;
   anchor.dataset.topic = entry.topic;
   return anchor;
@@ -188,6 +189,7 @@ async function init() {
   renderLatest();
   render();
   filters.hidden = !catalog.length;
+  showEdition();
   if (location.hash === "#archive") byId("archive").scrollIntoView();
 }
 
@@ -198,3 +200,55 @@ init().catch(() => {
   retry.addEventListener("click", () => location.reload());
   results.replaceChildren(retry);
 });
+
+const stage = byId("post-stage");
+const latestSection = latestGrid.closest("section");
+const archiveSection = byId("archive");
+const archiveTitle = document.title;
+let pending;
+
+async function showEdition() {
+  pending?.abort();
+  const entry = catalog.find(item => location.hash === "#post-" + item.id);
+  stage.hidden = !entry;
+  latestSection.hidden = Boolean(entry) || !catalog.length;
+  archiveSection.hidden = Boolean(entry);
+  stage.replaceChildren();
+  if (!entry) {
+    document.title = archiveTitle;
+    if (location.hash === "#archive") archiveSection.scrollIntoView();
+    return;
+  }
+  const request = new AbortController();
+  pending = request;
+  document.title = entry.title + " — 뉴스레터";
+  stage.append(element("p", "본문을 불러오는 중입니다."));
+  const url = new URL("./letters/" + entry.id + ".html", location.href);
+  try {
+    const response = await fetch(url, {signal: request.signal});
+    if (!response.ok) throw new Error("Unavailable edition");
+    const doc = new DOMParser().parseFromString(await response.text(), "text/html");
+    const article = doc.querySelector("article[data-letter]");
+    if (!article) throw new Error("Missing article");
+    if (request.signal.aborted) return;
+    for (const link of article.querySelectorAll("[data-back]")) link.href = "#archive";
+    stage.replaceChildren(article);
+    article.querySelector(".post-title")?.focus({preventScroll:true});
+    stage.scrollIntoView();
+  } catch (error) {
+    if (request.signal.aborted) return;
+    const direct = element("a", "게시글 직접 열기");
+    direct.href = url.href;
+    const back = element("a", "목록으로 돌아가기");
+    back.href = "#archive";
+    stage.replaceChildren(direct, " · ", back);
+  }
+}
+
+document.addEventListener("click", event => {
+  const link = event.target.closest("a[data-edition]");
+  if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  location.hash = "post-" + link.dataset.edition;
+});
+window.addEventListener("hashchange", showEdition);

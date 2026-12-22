@@ -142,3 +142,11 @@ button, select { cursor: pointer; }
 .report-body .bar { background: #28656c; color: white; min-height: .8rem; padding: .2rem; margin: .35rem 0; box-sizing: border-box; }
 .report-body .note { padding: 1rem; background: #f0eee3; }
 .report-body summary { cursor: pointer; font-weight: 700; }
+
+.post-title {font-size:clamp(1.65rem,3vw,2.45rem);line-height:1.4;margin:.5rem 0;outline:none}
+.reader .report-body {max-width:54rem;margin:1.5rem auto 3rem;line-height:1.9}
+.report-body .note,.report-body .callout {padding:1rem;background:#eeefe7;border-left:3px solid var(--accent);margin:1rem 0}
+.report-body .scroll,.report-body .wrap {max-width:100%;overflow-x:auto}
+.report-body section {margin-block:1.8rem}
+.report-body .bar {min-height:1rem;overflow:visible}
+.report-body small {display:block;margin-bottom:1rem}
