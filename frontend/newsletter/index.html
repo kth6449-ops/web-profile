@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="AI 시장 환경, 자본 흐름, 비즈니스 모델을 다루는 김태현의 정기 뉴스레터 아카이브">
+  <title>뉴스레터 허브 — 김태현</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./archive.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 바로가기</a>
+  <header class="site-header">
+    <nav class="shell site-nav" aria-label="주 메뉴">
+      <a href="../index.html">나의 철학</a>
+      <a href="../story.html">나의 이야기</a>
+      <a href="../notes.html">나의 생각</a>
+      <a href="../toolbox.html">생각을 실현하기</a>
+      <a href="./" aria-current="page">뉴스레터</a>
+    </nav>
+  </header>
+  <main id="main" class="shell">
+    <div class="hero">
+      <div>
+        <p class="eyebrow">시장 · 기술 · 사업</p>
+        <h1>뉴스레터 허브</h1>
+      </div>
+      <p class="hero-intro">AI가 바꾸는 업무, 자본이 움직이는 방향, 국내외 기업의 성장과 실패를 다룬 정기 뉴스레터를 모았습니다.</p>
+    </div>
+
+    <section class="latest" aria-labelledby="latest-title">
+      <div class="section-heading">
+        <h2 id="latest-title">최신 포스트</h2>
+      </div>
+      <div id="latest-grid" class="latest-grid"></div>
+    </section>
+
+    <section id="archive" class="archive" aria-labelledby="archive-title">
+      <div class="section-heading archive-heading">
+        <h2 id="archive-title" tabindex="-1">레터 아카이브</h2>
+        <p id="archive-range" class="archive-range"></p>
+      </div>
+      <form id="filters" role="search" aria-label="아카이브 검색 및 필터" hidden>
+        <div class="filter-row">
+          <label class="search-field">
+            <span class="sr-only">제목과 본문 검색</span>
+            <span class="search-icon" aria-hidden="true"></span>
+            <input type="search" id="search" maxlength="120" placeholder="제목·본문에서 검색" autocomplete="off">
+          </label>
+          <label class="select-field">
+            <span class="sr-only">발행월</span>
+            <select id="month"><option value="">전체 발행월</option></select>
+          </label>
+          <label class="select-field">
+            <span class="sr-only">정렬</span>
+            <select id="sort"><option value="newest">최신순</option><option value="oldest">오래된순</option></select>
+          </label>
+        </div>
+        <div class="filter-topics">
+          <div id="topic-filters" class="topics" role="group" aria-label="레터 주제"></div>
+          <button type="button" id="reset-filters" class="text-button" hidden>필터 초기화</button>
+        </div>
+      </form>
+      <p id="status" class="list-status" role="status">발행 목록을 불러오는 중입니다.</p>
+      <div id="results"></div>
+      <noscript><p>브라우저에서 JavaScript를 사용 설정하면 아카이브를 검색하고 필터링할 수 있습니다.</p></noscript>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="shell">© 2026 김태현</div></footer>
+</body>
+</html>
