@@ -1,3 +1,4 @@
+const {lang,translate} = window.siteLocale;
 const topics = [
   { id: "ai", name: "AI 시장 환경 분석", short: "AI 시장" },
   { id: "capital", name: "자본 흐름과 거시환경", short: "자본 흐름" },
@@ -24,7 +25,7 @@ function dateLabel(date) {
 
 function monthLabel(date) {
   const [year, value] = date.split("-");
-  return `${year}년 ${Number(value)}월`;
+  return new Intl.DateTimeFormat(lang,{year:"numeric",month:"long"}).format(new Date(+year,+value-1,1));
 }
 
 function time(date, css) {
@@ -146,7 +147,9 @@ async function init() {
     .filter((entry) => topicFor(entry.topic))
     .map((entry) => ({
       ...entry,
-      searchable: [entry.title, entry.summary, topicFor(entry.topic).name, entry.date, entry.searchText]
+      title: entry.translations?.[lang]?.title || translate(entry.title),
+      summary: entry.translations?.[lang]?.summary || translate(entry.summary),
+      searchable: [entry.title, entry.summary, topicFor(entry.topic).name, entry.date, entry.searchText, translate(entry.title), translate(entry.summary), translate(topicFor(entry.topic).name), entry.translations?.[lang]?.searchText]
         .join(" ").normalize("NFKC").toLowerCase()
     }))
     .sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
@@ -232,6 +235,7 @@ async function showEdition() {
     if (!article) throw new Error("Missing article");
     if (request.signal.aborted) return;
     for (const link of article.querySelectorAll("[data-back]")) link.href = "#archive";
+    window.siteLocale.prepare?.(article);
     stage.replaceChildren(article);
     article.querySelector(".post-title")?.focus({preventScroll:true});
     stage.scrollIntoView();
@@ -252,3 +256,4 @@ document.addEventListener("click", event => {
   location.hash = "post-" + link.dataset.edition;
 });
 window.addEventListener("hashchange", showEdition);
+

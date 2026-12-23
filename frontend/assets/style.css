@@ -131,3 +131,11 @@ main { width: 100%; max-width: calc(var(--width) + var(--gutter) * 2); margin-in
   .page-story .chapter .chapter-period,
   .page-story .chapter .chapter-period p { font-size: 1rem; }
 }
+
+
+html:lang(ja){--serif:"Noto Serif JP",serif;--sans:"Noto Sans JP",sans-serif}
+html:not(:lang(ko)) :is(h1,h2,h3,h4,p,a,td,th){word-break:normal;overflow-wrap:anywhere;letter-spacing:normal}
+.translation-status{position:fixed;bottom:1rem;right:1rem;background:var(--deep);color:white;padding:.55rem 1rem;z-index:50;font-size:.875rem}
+.translation-status button{background:none;color:inherit;border:0;cursor:pointer}
+.lang-switch button{white-space:nowrap;cursor:pointer}
+@media(max-width:420px){.lang-switch button{font-size:.75rem;padding:.25rem}}
