@@ -92,6 +92,7 @@
     if (failed) announce(); else notice.remove();
   }
   function apply(node,attr) {
+    if ((attr ? node : node.parentElement)?.closest('[data-local]')) return;
     const raw = attr ? node.getAttribute(attr) : node.nodeValue;
     if (!raw || !hasKo.test(raw)) return;
     const s = raw.trim();

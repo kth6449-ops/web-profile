@@ -1,5 +1,6 @@
 const {lang,translate} = window.siteLocale;
 const topics = [
+  { id: "opensource", name: "오픈소스·오픈모델 동향과 실전 적용", short: "오픈소스·오픈모델" },
   { id: "ai", name: "AI 시장 환경 분석", short: "AI 시장" },
   { id: "capital", name: "자본 흐름과 거시환경", short: "자본 흐름" },
   { id: "business", name: "국내외 비즈니스 성공과 실패모델 분석", short: "비즈니스 모델" }
@@ -40,6 +41,7 @@ function entryLink(entry, css, from = "") {
   const anchor = element("a", "", css);
   const url = new URL(`./letters/${entry.id}.html`, location.href);
   if (from) url.searchParams.set("from", from);
+  if(entry.koOnly) anchor.setAttribute("data-local","");
   anchor.dataset.edition = entry.id;
   anchor.href = url;
   anchor.dataset.topic = entry.topic;
@@ -224,6 +226,7 @@ async function showEdition() {
   }
   const request = new AbortController();
   pending = request;
+  document.querySelector("title").toggleAttribute("data-local", !!entry.koOnly);
   document.title = entry.title + " — 뉴스레터";
   stage.append(element("p", "본문을 불러오는 중입니다."));
   const url = new URL("./letters/" + entry.id + ".html", location.href);
