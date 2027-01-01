@@ -11,6 +11,29 @@ const [latestGrid, filters, search, month, sort, topicFilters, reset, status, re
   ["latest-grid", "filters", "search", "month", "sort", "topic-filters", "reset-filters", "status", "results", "archive-range"].map(byId);
 let catalog = [];
 let activeTopic = "";
+let page = 1;
+const size = 10;
+function paginate(count) {
+  const pages = Math.max(1, Math.ceil(count / size));
+  page = Math.min(page, pages);
+  const nav = byId("pagination");
+  nav.replaceChildren();
+  nav.hidden = pages === 1;
+  if (nav.hidden) return;
+  function add(n, label) {
+    const link = element("a", label || String(n));
+    const params = filterParams();
+    if (n > 1) params.set("page", n);
+    else params.delete("page");
+    link.href = "?" + params + "#archive";
+    if (page === n) link.setAttribute("aria-current","page");
+    nav.append(link);
+  }
+  const start = Math.max(1, Math.min(page - 2, pages - 4));
+  if (page > 1) add(page - 1, "‹");
+  for(let n=start;n<=Math.min(start+4,pages);n++) add(n);
+  if (page < pages) add(page + 1, "›");
+}
 let months = [];
 
 function element(tag, value, css) {
@@ -51,7 +74,7 @@ function entryLink(entry, css, from = "") {
 function renderLatest() {
   const cards = catalog.slice(0, 1).map((entry) => {
     const topic = topicFor(entry.topic);
-    const link = entryLink(entry, "latest-card");
+    const link = entryLink(entry, "latest-card", filterParams().toString());
     link.append(
       element("span", topic.name, "topic-label"),
       element("h3", entry.title, "latest-title"),
@@ -66,6 +89,7 @@ function renderLatest() {
 
 function readFilters() {
   const params = new URLSearchParams(location.search);
+  page = Math.max(1, Math.floor(Number(params.get("page"))) || 1);
   search.value = (params.get("q") || "").slice(0, 120);
   activeTopic = topicFor(params.get("topic"))?.id || "";
   month.value = months.includes(params.get("month")) ? params.get("month") : "";
@@ -78,10 +102,12 @@ function filterParams() {
   if (activeTopic) params.set("topic", activeTopic);
   if (month.value) params.set("month", month.value);
   if (sort.value === "oldest") params.set("sort", "oldest");
+  if (page > 1) params.set("page",page);
   return params;
 }
 
 function updateFilters() {
+  page = 1;
   const url = new URL(location.href);
   url.search = filterParams().toString();
   if (url.href !== location.href) history.replaceState(null, "", url);
@@ -97,6 +123,7 @@ function render() {
     tokens.every((token) => edition.searchable.includes(token))
   );
   if (sort.value === "oldest") filtered.sort((a, b) => a.date.localeCompare(b.date));
+  paginate(filtered.length);
   const params = filterParams();
   const returnQuery = params.toString();
   for (const button of topicFilters.children) {
@@ -106,7 +133,7 @@ function render() {
   status.textContent = `${filtered.length}편`;
 
   const groups = new Map();
-  for (const entry of filtered) {
+  for (const entry of filtered.slice((page-1)*size,page*size)) {
     const yearMonth = entry.date.slice(0, 7);
     if (!groups.has(yearMonth)) groups.set(yearMonth, []);
     groups.get(yearMonth).push(entry);
@@ -252,11 +279,4 @@ async function showEdition() {
   }
 }
 
-document.addEventListener("click", event => {
-  const link = event.target.closest("a[data-edition]");
-  if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  location.hash = "post-" + link.dataset.edition;
-});
 window.addEventListener("hashchange", showEdition);
-

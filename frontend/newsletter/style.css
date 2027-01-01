@@ -119,3 +119,8 @@
 .report-body section {margin-block:1.8rem}
 .report-body .bar {min-height:1rem;overflow:visible}
 .report-body small {display:block;margin-bottom:1rem}
+
+#pagination:not([hidden]){display:flex;justify-content:center;gap:4px;margin:2rem auto;flex-wrap:wrap}
+#pagination a{display:grid;place-items:center;width:clamp(32px,10vw,44px);height:44px;border-radius:5px;color:var(--accent);text-decoration:none}
+#pagination a:hover{background:#eee}
+#pagination [aria-current]{background:var(--accent)!important;color:white}
